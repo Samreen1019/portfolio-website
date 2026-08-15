@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pocket — Expense Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #101413;
+    --surface: #171D1B;
+    --border: #232B28;
+    --mint: #6FE3B4;
+    --coral: #F0806B;
+    --text: #EAF0ED;
+    --muted: #7E8B85;
+    --display: 'Manrope', sans-serif;
+    --sans: 'Inter', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: var(--sans); min-height: 100vh; }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 52px 24px 80px; }
+  .eyebrow { font-family: var(--mono); font-size: 11.5px; color: var(--mint); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 12px; }
+  h1 { font-family: var(--display); font-size: 32px; font-weight: 800; margin-bottom: 34px; }
+
+  .summary-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+  .summary-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px;
+  }
+  .summary-card .label { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
+  .summary-card .value { font-family: var(--display); font-size: 26px; font-weight: 700; }
+  .summary-card.income .value { color: var(--mint); }
+  .summary-card.expense .value { color: var(--coral); }
+
+  .main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+  .form-card, .list-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px;
+  }
+  .form-card h2, .list-card h2 { font-family: var(--display); font-size: 16px; margin-bottom: 18px; }
+
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; font-size: 12.5px; color: var(--muted); }
+  .field input, .field select {
+    font-family: var(--sans); font-size: 14px; padding: 10px 12px; border-radius: 6px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  }
+  .field input:focus, .field select:focus { outline: 2px solid var(--mint); }
+
+  .type-toggle { display: flex; gap: 8px; margin-bottom: 16px; }
+  .type-btn {
+    flex: 1; padding: 10px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg);
+    color: var(--muted); font-family: var(--sans); font-weight: 600; font-size: 13px; cursor: pointer;
+  }
+  .type-btn.active-income { background: rgba(111,227,180,0.12); border-color: var(--mint); color: var(--mint); }
+  .type-btn.active-expense { background: rgba(240,128,107,0.12); border-color: var(--coral); color: var(--coral); }
+
+  .add-btn {
+    width: 100%; padding: 12px; border-radius: 6px; border: none; background: var(--mint);
+    color: #101413; font-weight: 700; font-family: var(--display); cursor: pointer; font-size: 14px;
+  }
+
+  .txn-list { display: flex; flex-direction: column; gap: 10px; max-height: 340px; overflow-y: auto; }
+  .txn-item {
+    display: flex; justify-content: space-between; align-items: center; padding: 12px 14px;
+    background: var(--bg); border-radius: 8px; border: 1px solid var(--border);
+  }
+  .txn-info .txn-note { font-size: 13.5px; font-weight: 500; }
+  .txn-info .txn-date { font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .txn-amount { font-family: var(--mono); font-size: 14px; font-weight: 600; }
+  .txn-amount.income { color: var(--mint); }
+  .txn-amount.expense { color: var(--coral); }
+  .del-btn { background: none; border: none; color: var(--muted); cursor: pointer; font-size: 15px; margin-left: 10px; padding: 0; }
+  .del-btn:hover { color: var(--coral); }
+  .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 30px 0; }
+
+  footer { text-align: center; margin-top: 40px; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+  @media (max-width: 720px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .summary-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">Personal Finance</p>
+  <h1>💰 Pocket — Expense Tracker</h1>
+
+  <div class="summary-row">
+    <div class="summary-card">
+      <div class="label">Net Balance</div>
+      <div class="value" id="netBalance">₹0</div>
+    </div>
+    <div class="summary-card income">
+      <div class="label">Total Income</div>
+      <div class="value" id="totalIncome">₹0</div>
+    </div>
+    <div class="summary-card expense">
+      <div class="label">Total Expense</div>
+      <div class="value" id="totalExpense">₹0</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="form-card">
+      <h2>Add Transaction</h2>
+      <div class="type-toggle">
+        <button class="type-btn active-income" id="incomeBtn" data-type="income">Income</button>
+        <button class="type-btn" id="expenseBtn" data-type="expense">Expense</button>
+      </div>
+      <div class="field">
+        <span>Note</span>
+        <input type="text" id="noteInput" placeholder="e.g. Freelance payment, Groceries">
+      </div>
+      <div class="field">
+        <span>Amount (₹)</span>
+        <input type="number" id="amountInput" placeholder="0" min="0">
+      </div>
+      <button class="add-btn" id="addBtn">Add transaction</button>
+    </div>
+
+    <div class="list-card">
+      <h2>Recent Transactions</h2>
+      <div class="txn-list" id="txnList"></div>
+    </div>
+  </div>
+
+  <footer>All data stored locally in your browser (localStorage) — private, no server involved</footer>
+</div>
+
+<script>
+let currentType = 'income';
+let transactions = [];
+try {
+  transactions = JSON.parse(localStorage.getItem('pocket_transactions') || '[]');
+} catch (e) {
+  transactions = [];
+}
+
+const incomeBtn = document.getElementById('incomeBtn');
+const expenseBtn = document.getElementById('expenseBtn');
+
+incomeBtn.addEventListener('click', () => setType('income'));
+expenseBtn.addEventListener('click', () => setType('expense'));
+
+function setType(type) {
+  currentType = type;
+  incomeBtn.className = 'type-btn' + (type === 'income' ? ' active-income' : '');
+  expenseBtn.className = 'type-btn' + (type === 'expense' ? ' active-expense' : '');
+}
+
+function save() {
+  try {
+    localStorage.setItem('pocket_transactions', JSON.stringify(transactions));
+  } catch (e) {
+    // localStorage unavailable (private browsing, etc.) — data stays in memory for this session
+  }
+}
+
+function render() {
+  const income = transactions.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+  const expense = transactions.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+
+  document.getElementById('totalIncome').textContent = '₹' + income.toLocaleString();
+  document.getElementById('totalExpense').textContent = '₹' + expense.toLocaleString();
+  document.getElementById('netBalance').textContent = '₹' + (income - expense).toLocaleString();
+
+  const listEl = document.getElementById('txnList');
+  if (transactions.length === 0) {
+    listEl.innerHTML = '<div class="empty">No transactions yet — add your first one!</div>';
+    return;
+  }
+
+  listEl.innerHTML = [...transactions].reverse().map((t, revIdx) => {
+    const idx = transactions.length - 1 - revIdx;
+    const date = new Date(t.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return `
+      <div class="txn-item">
+        <div class="txn-info">
+          <div class="txn-note">${t.note || '(no note)'}</div>
+          <div class="txn-date">${date}</div>
+        </div>
+        <div style="display:flex; align-items:center;">
+          <span class="txn-amount ${t.type}">${t.type === 'income' ? '+' : '-'}₹${t.amount.toLocaleString()}</span>
+          <button class="del-btn" onclick="deleteTxn(${idx})">✕</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function deleteTxn(idx) {
+  transactions.splice(idx, 1);
+  save();
+  render();
+}
+window.deleteTxn = deleteTxn;
+
+document.getElementById('addBtn').addEventListener('click', () => {
+  const note = document.getElementById('noteInput').value.trim();
+  const amount = parseFloat(document.getElementById('amountInput').value);
+
+  if (!amount || amount <= 0) return;
+
+  transactions.push({ type: currentType, note, amount, date: new Date().toISOString() });
+  save();
+  render();
+
+  document.getElementById('noteInput').value = '';
+  document.getElementById('amountInput').value = '';
+});
+
+render();
+</script>
+</body>
+</html>
